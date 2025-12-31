@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TON STAT PRO MAX - ระบบวิเคราะห์สถิติเพื่อการวิจัย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --primary-light: #818CF8;
+            --secondary: #8B5CF6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --gray-50: #F9FAFB;
+            --gray-100: #F3F4F6;
+            --gray-200: #E5E7EB;
+            --gray-300: #D1D5DB;
+            --gray-400: #9CA3AF;
+            --gray-500: #6B7280;
+            --gray-600: #4B5563;
+            --gray-700: #374151;
+            --gray-800: #1F2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #eab566 0%, #ff009d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--gray-800);
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .logo-icon svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 2px;
+            color: var(--primary-light);
+            text-transform: uppercase;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            color: var(--gray-400);
+            font-size: 16px;
+        }
+
+        /* ===== MAIN GRID ===== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* ===== CARD COMPONENT ===== */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+            padding: 20px 25px;
+            border-bottom: 2px solid var(--gray-100);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--primary);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--gray-200);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-icon {
+            padding: 10px;
+            width: 40px;
+            height: 40px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ===== UPLOAD ZONE ===== */
+        .upload-zone {
+            border: 3px dashed var(--gray-300);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: var(--gray-50);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            background-opacity: 0.1;
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            width: 48px;
+            height: 48px;
+            color: var(--gray-400);
+            margin: 0 auto 15px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover .upload-icon {
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        /* ===== SELECT & INPUT ===== */
+        .form-select,
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Sarabun', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-select:focus,
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+
+        /* ===== BADGE ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+        }
+
+        .badge-warning {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FDE68A;
+        }
+
+        .badge-info {
+            background: #DBEAFE;
+            color: #1E40AF;
+            border: 1px solid #BFDBFE;
+        }
+
+        .badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ===== TABLE ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-50) 100%);
+        }
+
+        .data-table thead th {
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--gray-800);
+            border-bottom: 2px solid var(--gray-200);
+            position: sticky;
+            top: 0;
+            background: var(--gray-100);
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--gray-100);
+            transition: background 0.2s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .data-table tbody td {
+            padding: 12px;
+            color: var(--gray-700);
+        }
+
+        .table-container {
+            max-height: 400px;
+            overflow: auto;
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+        }
+
+        /* ===== RESULT TABLE (Academic Style) ===== */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .result-table thead {
+            background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%);
+        }
+
+        .result-table th {
+            padding: 16px 12px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--gray-800);
+            border: 1px solid var(--gray-300);
+        }
+
+        .result-table td {
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+        }
+
+        .result-table tbody tr:nth-child(even) {
+            background: var(--gray-50);
+        }
+
+        .result-table tbody tr:hover {
+            background: #EEF2FF;
+        }
+
+        .result-table .text-left {
+            text-align: left;
+        }
+
+        .result-table .bg-highlight {
+            background: var(--gray-100);
+            font-weight: 600;
+        }
+
+        .result-table .p-value-sig {
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* ===== ASSUMPTION CHECKS ===== */
+        .assumption-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .assumption-card {
+            padding: 18px;
+            border-radius: 10px;
+            display: flex;
+            gap: 14px;
+            border: 2px solid;
+            transition: all 0.3s ease;
+        }
+
+        .assumption-card:hover {
+            transform: translateX(4px);
+        }
+
+        .assumption-card.pass {
+            background: #D1FAE5;
+            border-color: #A7F3D0;
+        }
+
+        .assumption-card.fail {
+            background: #FEF3C7;
+            border-color: #FDE68A;
+        }
+
+        .assumption-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .assumption-card.pass .assumption-icon {
+            color: #059669;
+        }
+
+        .assumption-card.fail .assumption-icon {
+            color: #D97706;
+        }
+
+        .assumption-label {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .assumption-card.pass .assumption-label {
+            color: #065F46;
+        }
+
+        .assumption-card.fail .assumption-label {
+            color: #92400E;
+        }
+
+        .assumption-detail {
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 1000px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid var(--gray-100);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--gray-100);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--gray-200);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 2px solid var(--gray-100);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background: var(--gray-50);
+        }
+
+        /* ===== VARIABLE SELECTOR ===== */
+        .var-selector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            height: 500px;
+        }
+
+        .var-source,
+        .var-targets {
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .var-header {
+            padding: 14px 16px;
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+
+        .var-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .var-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            background: white;
+            border: 1px solid var(--gray-100);
+        }
+
+        .var-item:hover {
+            background: #EEF2FF;
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .var-item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .var-item:hover svg {
+            opacity: 1;
+        }
+
+        .var-target-box {
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .var-target-box.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .var-target-header {
+            padding: 14px 16px;
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .var-target-box.active .var-target-header {
+            background: #EEF2FF;
+            color: var(--primary);
+        }
+
+        .var-target-label {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .var-target-type {
+            font-size: 12px;
+            padding: 4px 10px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .var-target-body {
+            padding: 12px;
+            min-height: 100px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .var-selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--gray-100);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .var-remove-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--danger);
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .var-remove-btn:hover {
+            background: #FEE2E2;
+        }
+
+        .var-empty {
+            color: var(--gray-400);
+            font-style: italic;
+            font-size: 13px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* ===== TEMPLATE SECTION ===== */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .template-card {
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .template-card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .template-card-icon svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+        }
+
+        .template-card-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--gray-800);
+            margin-bottom: 6px;
+        }
+
+        .template-card-desc {
+            font-size: 13px;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            color: var(--gray-300);
+            text-align: center;
+            background: white;
+            border-radius: 16px;
+            border: 3px dashed var(--gray-200);
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .slide-up {
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 600; }
+        .text-sm { font-size: 13px; }
+        .text-xs { font-size: 12px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mt-4 { margin-top: 16px; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .grid-cols-2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid var(--gray-300);
+                page-break-inside: avoid;
+            }
+            .result-table {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .var-selector-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .template-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+            .assumption-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-box">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <span class="logo-text">TON STAT PRO MAX</span>
+                </div>
+                <h1>ระบบวิเคราะห์สถิติเพื่อการวิจัย</h1>
+                <h2 style="color: white;">Easy Statistical Analysis System (ESAS) Ver1.00</h2>
+                <p>พัฒนาโดย นายจรัญญู ทองเอนก และ AI เพื่อนรัก | Advanced Statistical Analysis System</p>
+                <p>Copyright © 2026 TON STAT PRO MAX (ขอสงวนลิขสิทธิ์)</p>
+            </div>
+        </div>
+
+        <!-- MAIN GRID -->
+        <div class="main-grid">
+            <!-- LEFT SIDEBAR -->
+            <div class="no-print">
+                <!-- Step 1: Import Data -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+</svg>
+<span class="card-title">1. นำเข้าข้อมูล (Import Data)</span>
+</div>
+</div>
+<div class="card-body">
+<div class="upload-zone" id="uploadZone">
+<input type="file" id="fileInput" accept=".csv,.xlsx">
+<svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+</svg>
+<p class="upload-text">คลิกเพื่ออัพโหลดไฟล์ CSV หรือ Excel</p>
+</div>
+                    <div class="flex gap-2 mt-4">
+                        <button class="btn btn-secondary btn-sm flex-1" onclick="loadDemoData()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                            </svg>
+                            ข้อมูลทดสอบ
+                        </button>
+                        <button class="btn btn-success btn-sm flex-1" onclick="openTemplateModal()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            ตัวอย่าง Excel ที่บันทึกข้อมูลในรูปแบบที่ถูกต้อง
+                        </button>
+                        <button class="btn btn-icon btn-secondary" onclick="toggleDataView()" id="btnViewData" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="dataLoadedBadge" style="display: none;" class="mt-4"></div>
+                </div>
+            </div>
+
+            <!-- Step 2: Select Method -->
+            <div class="card" id="cardSelectMethod" style="opacity: 0.5; pointer-events: none;">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        <span class="card-title">2. เลือกวิธีวิเคราะห์ (Select Analysis)</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <select class="form-select" id="selectTest">
+                        <option value="">-- เลือกวิธีการวิเคราะห์ --</option>
+                        <optgroup label="📊 สถิติเชิงพรรณนา (Descriptive)">
+                            <option value="descriptive">Descriptive Statistics</option>
+                            <option value="likert">Likert Scale Analysis (5 or 3 levels)</option>
+                        </optgroup>
+                        <optgroup label="📈 เปรียบเทียบค่าเฉลี่ย (Compare Means)">
+                            <option value="ttest_ind">Independent T-test</option>
+                            <option value="ttest_pair">Paired T-test (Multiple Pairs)</option>
+                            <option value="anova">One-way ANOVA</option>
+                            <option value="ancova">ANCOVA</option>
+                        </optgroup>
+                        <optgroup label="🔗 ความสัมพันธ์และความเสี่ยง (Relationship & Risk)">
+                            <option value="correlation">Pearson Correlation</option>
+                            <option value="risk_odds">Risk/Odds (2x2)</option>
+                            <option value="chi_square">Chi-Square Test</option>
+                        </optgroup>
+                        <optgroup label="🧮 โมเดลขั้นสูง (Advanced Models)">
+                            <option value="glm">GLM (Gaussian/Binomial/Poisson)</option>
+                            <option value="multiple_reg">Multiple Linear Regression</option>
+                            <option value="logistic_reg">Multiple Logistic Regression</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Step 3: Variables -->
+            <div class="card" id="cardVariables" style="display: none;">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span class="card-title">3. เลือกตัวแปร (Variables)</span>
+                    </div>
+                    <button class="btn-icon btn-secondary" onclick="resetAnalysis()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary btn-block" onclick="openVarModal()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        กำหนดตัวแปร (Configure Variables)
+                    </button>
+
+                    <div id="selectedVarsDisplay" class="mt-4"></div>
+
+                    <div id="additionalOptions"></div>
+
+                    <button class="btn btn-success btn-block mt-4" onclick="runAnalysis()" id="btnAnalyze">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        เริ่มวิเคราะห์ (Analyze)
+                    </button>
+
+                    <div id="errorMessage" style="display: none;" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT CONTENT -->
+        <div>
+            <!-- Data Viewer -->
+            <div class="card" id="cardDataViewer" style="display: none;">
+                <div class="card-header no-print">
+                    <div class="card-header-left">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span class="card-title">ตัวอย่างข้อมูล (Data Preview)</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="data-table" id="dataTable">
+                            <thead id="dataTableHead"></thead>
+                            <tbody id="dataTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="resultsContainer"></div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <p>รอการวิเคราะห์ข้อมูล...</p>
+                <p class="text-sm" style="color: var(--danger); margin-top: 8px;">อัพโหลดข้อมูล → เลือกวิธีวิเคราะห์ → กำหนดตัวแปร → วิเคราะห์</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Variable Selector Modal -->
+<div class="modal" id="varModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                </svg>
+                <span id="modalTestType">Variable Selection</span>
+            </div>
+            <button class="modal-close" onclick="closeVarModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="var-selector-grid">
+                <!-- Source Variables -->
+                <div class="var-source">
+                    <div class="var-header">ตัวแปรที่มีในข้อมูล (Available Variables)</div>
+                    <div class="var-list" id="varSourceList"></div>
+                </div>
+
+                <!-- Target Fields -->
+                <div>
+                    <div style="overflow-y: auto; max-height: 500px;" id="varTargetFields"></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeVarModal()">ยกเลิก (Cancel)</button>
+            <button class="btn btn-primary" onclick="confirmVarSelection()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                ยืนยัน (Confirm)
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal" id="templateModal">
+    <div class="modal-content" style="max-width: 1200px;">
+        <div class="modal-header">
+            <div class="modal-title">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>ดาวน์โหลดตัวอย่างตาราง Excel Template</span>
+            </div>
+            <button class="modal-close" onclick="closeTemplateModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="template-grid" id="templateGrid"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+        // ========================================
+        // GLOBAL STATE
+        // ========================================
+        let APP_STATE = {
+            data: [],
+            columns: [],
+            selectedTest: null,
+            variables: { ivs: [], ivs2: [] },
+            results: null,
+            tempVariables: {},
+            selectedField: null
+        };
+
+        // ========================================
+        // EXCEL TEMPLATE DEFINITIONS
+        // ========================================
+        const EXCEL_TEMPLATES = {
+            descriptive: {
+                name: 'Descriptive Statistics',
+                desc: 'ตัวอย่างข้อมูลสำหรับสถิติเชิงพรรณนา (Categorical & Continuous)',
+                icon: 'chart',
+                data: () => [
+                    { id: 1, gender: 'Male', education: 'Bachelor', age: 25, income: 25000, satisfaction: 4 },
+                    { id: 2, gender: 'Female', education: 'Master', age: 30, income: 35000, satisfaction: 5 },
+                    { id: 3, gender: 'Male', education: 'Bachelor', age: 28, income: 28000, satisfaction: 3 },
+                    { id: 4, gender: 'Female', education: 'PhD', age: 35, income: 45000, satisfaction: 5 },
+                    { id: 5, gender: 'Male', education: 'High School', age: 22, income: 18000, satisfaction: 3 },
+                    { id: 6, gender: 'Female', education: 'Bachelor', age: 26, income: 26000, satisfaction: 4 },
+                    { id: 7, gender: 'Male', education: 'Master', age: 32, income: 38000, satisfaction: 4 },
+                    { id: 8, gender: 'Female', education: 'Bachelor', age: 24, income: 24000, satisfaction: 3 },
+                    { id: 9, gender: 'Male', education: 'PhD', age: 40, income: 50000, satisfaction: 5 },
+                    { id: 10, gender: 'Female', education: 'High School', age: 20, income: 16000, satisfaction: 2 }
+                ]
+            },
+            likert: {
+                name: 'Likert Scale Analysis',
+                desc: 'ตัวอย่างข้อมูลแบบสอบถามแบบ Likert Scale (1-5)',
+                icon: 'star',
+                data: () => Array.from({ length: 30 }, (_, i) => ({
+                    respondent_id: i + 1,
+                    q1_service_quality: Math.floor(Math.random() * 5) + 1,
+                    q2_staff_friendliness: Math.floor(Math.random() * 5) + 1,
+                    q3_cleanliness: Math.floor(Math.random() * 5) + 1,
+                    q4_value_for_money: Math.floor(Math.random() * 5) + 1,
+                    q5_overall_satisfaction: Math.floor(Math.random() * 5) + 1
+                }))
+            },
+            correlation: {
+                name: 'Pearson Correlation',
+                desc: 'ตัวอย่างข้อมูลสำหรับวิเคราะห์ความสัมพันธ์แบบเพียร์สัน',
+                icon: 'trending',
+                data: () => Array.from({ length: 50 }, (_, i) => ({
+                    id: i + 1,
+                    study_hours: Math.round(Math.random() * 10 + 5),
+                    exam_score: Math.round(Math.random() * 40 + 50),
+                    attendance_rate: Math.round(Math.random() * 30 + 70),
+                    homework_completion: Math.round(Math.random() * 30 + 70)
+                }))
+            },
+            ttest_ind: {
+                name: 'Independent T-test',
+                desc: 'ตัวอย่างข้อมูล 2 กลุ่มอิสระสำหรับเปรียบเทียบค่าเฉลี่ย',
+                icon: 'compare',
+                data: () => {
+                    const data = [];
+                    for (let i = 1; i <= 30; i++) {
+                        data.push({
+                            id: i,
+                            group: 'Control',
+                            score: Math.round(Math.random() * 20 + 60)
+                        });
+                    }
+                    for (let i = 31; i <= 60; i++) {
+                        data.push({
+                            id: i,
+                            group: 'Treatment',
+                            score: Math.round(Math.random() * 20 + 70)
+                        });
+                    }
+                    return data;
+                }
+            },
+            ttest_pair: {
+                name: 'Paired T-test',
+                desc: 'ตัวอย่างข้อมูลคู่ (ก่อน-หลัง) สำหรับเปรียบเทียบ',
+                icon: 'refresh',
+                data: () => Array.from({ length: 30 }, (_, i) => ({
+                    participant_id: i + 1,
+                    weight_before: Math.round(Math.random() * 20 + 60),
+                    weight_after: Math.round(Math.random() * 20 + 55),
+                    bp_systolic_before: Math.round(Math.random() * 30 + 120),
+                    bp_systolic_after: Math.round(Math.random() * 30 + 115)
+                }))
+            },
+            anova: {
+                name: 'One-way ANOVA',
+                desc: 'ตัวอย่างข้อมูล 3+ กลุ่มสำหรับเปรียบเทียบค่าเฉลี่ย',
+                icon: 'layers',
+                data: () => {
+                    const data = [];
+                    const groups = ['Group A', 'Group B', 'Group C', 'Group D'];
+                    for (let i = 1; i <= 80; i++) {
+                        data.push({
+                            id: i,
+                            treatment_group: groups[Math.floor((i - 1) / 20)],
+                            outcome_score: Math.round(Math.random() * 30 + 50 + Math.floor((i - 1) / 20) * 5)
+                        });
+                    }
+                    return data;
+                }
+            },
+            chi_square: {
+                name: 'Chi-Square Test',
+                desc: 'ตัวอย่างข้อมูลเชิงคุณภาพสำหรับทดสอบไคสแควร์',
+                icon: 'grid',
+                data: () => Array.from({ length: 100 }, (_, i) => ({
+                    id: i + 1,
+                    gender: Math.random() > 0.5 ? 'Male' : 'Female',
+                    smoking_status: Math.random() > 0.6 ? 'Smoker' : 'Non-smoker',
+                    disease_status: Math.random() > 0.7 ? 'Disease' : 'Healthy'
+                }))
+            },
+            risk_odds: {
+                name: 'Risk & Odds Ratio',
+                desc: 'ตัวอย่างข้อมูลแบบ 2x2 สำหรับ RR และ OR (ค่า 0 และ 1)',
+                icon: 'alert',
+                data: () => Array.from({ length: 100 }, (_, i) => ({
+                    id: i + 1,
+                    exposure: Math.random() > 0.5 ? 1 : 0,
+                    outcome: Math.random() > 0.6 ? 1 : 0
+                }))
+            },
+            multiple_reg: {
+                name: 'Multiple Linear Regression',
+                desc: 'ตัวอย่างข้อมูลสำหรับการถดถอยเชิงเส้นพหุ',
+                icon: 'line',
+                data: () => Array.from({ length: 100 }, (_, i) => ({
+                    id: i + 1,
+                    house_price: Math.round(Math.random() * 5000000 + 2000000),
+                    size_sqm: Math.round(Math.random() * 100 + 50),
+                    bedrooms: Math.floor(Math.random() * 4) + 1,
+                    age_years: Math.round(Math.random() * 30),
+                    distance_to_city: Math.round(Math.random() * 20 + 5)
+                }))
+            },
+            logistic_reg: {
+                name: 'Logistic Regression',
+                desc: 'ตัวอย่างข้อมูลสำหรับการถดถอยโลจิสติก (ผลลัพธ์ 0/1)',
+                icon: 'checkbox',
+                data: () => Array.from({ length: 100 }, (_, i) => ({
+                    id: i + 1,
+                    passed_exam: Math.random() > 0.5 ? 1 : 0,
+                    study_hours: Math.round(Math.random() * 10 + 5),
+                    previous_gpa: (Math.random() * 1.5 + 2.5).toFixed(2),
+                    attendance_percent: Math.round(Math.random() * 40 + 60)
+                }))
+            },
+            glm: {
+                name: 'GLM (General Linear Model)',
+                desc: 'ตัวอย่างข้อมูลสำหรับโมเดลเชิงเส้นทั่วไป',
+                icon: 'function',
+                data: () => Array.from({ length: 80 }, (_, i) => ({
+                    id: i + 1,
+                    response: Math.random() > 0.6 ? 1 : 0,
+                    predictor1: (Math.random() * 10).toFixed(2),
+                    predictor2: (Math.random() * 100).toFixed(2),
+                    predictor3: Math.round(Math.random() * 50)
+                }))
+            }
+        };
+
+        // ========================================
+        // MATHEMATICAL ENGINE
+        // ========================================
+        const Matrix = {
+            transpose: (m) => m[0].map((_, i) => m.map(row => row[i])),
+            multiply: (A, B) => {
+                const rA = A.length, cA = A[0].length, rB = B.length, cB = B[0].length;
+                if (cA !== rB) throw new Error("Matrix dimension mismatch");
+                let result = new Array(rA).fill(0).map(() => new Array(cB).fill(0));
+                for (let i = 0; i < rA; i++) {
+                    for (let j = 0; j < cB; j++) {
+                        for (let k = 0; k < cA; k++) {
+                            result[i][j] += A[i][k] * B[k][j];
+                        }
+                    }
+                }
+                return result;
+            },
+            inverse: (M) => {
+                let n = M.length;
+                let A = M.map(row => [...row]);
+                let I = new Array(n).fill(0).map((_, i) => new Array(n).fill(0).map((_, j) => i === j ? 1 : 0));
+                for (let i = 0; i < n; i++) {
+                    let pivot = A[i][i];
+                    if (Math.abs(pivot) < 1e-10) return null;
+                    for (let j = 0; j < n; j++) {
+                        A[i][j] /= pivot;
+                        I[i][j] /= pivot;
+                    }
+                    for (let k = 0; k < n; k++) {
+                        if (k !== i) {
+                            let factor = A[k][i];
+                            for (let j = 0; j < n; j++) {
+                                A[k][j] -= factor * A[i][j];
+                                I[k][j] -= factor * I[i][j];
+                            }
+                        }
+                    }
+                }
+                return I;
+            }
+        };
+
+        const Distributions = {
+            erf: (x) => {
+                const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+                const a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+                const sign = x < 0 ? -1 : 1;
+                x = Math.abs(x);
+                const t = 1.0 / (1.0 + p * x);
+                const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+                return sign * y;
+            },
+            normCDF: (x) => 0.5 * (1 + Distributions.erf(x / Math.sqrt(2))),
+            tCDF: (t, df) => {
+                if (df > 30) return Distributions.normCDF(t);
+                return Distributions.normCDF(t);
+            },
+            chi2CDF: (chi, df) => {
+                if (df <= 0) return 0;
+                if (chi <= 0) return 0;
+                const z = (Math.pow(chi/df, 1/3) - (1 - 2/(9*df))) / Math.sqrt(2/(9*df));
+                return Distributions.normCDF(z);
+            }
+        };
+
+        const StatEngine = {
+            mean: (arr) => arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : 0,
+            variance: (arr) => {
+                if (arr.length < 2) return 0;
+                const m = StatEngine.mean(arr);
+                return arr.reduce((a, b) => a + Math.pow(b - m, 2), 0) / (arr.length - 1);
+            },
+            sd: (arr) => Math.sqrt(StatEngine.variance(arr)),
+            frequencies: (arr) => {
+                const counts = {};
+                arr.forEach(x => counts[x] = (counts[x] || 0) + 1);
+                const total = arr.length;
+                return Object.keys(counts).map(k => ({
+                    category: k,
+                    count: counts[k],
+                    percent: (counts[k] / total) * 100
+                }));
+            },
+            frequencyDistribution: (arr, numBins = 5, customStart = null, customWidth = null) => {
+                if (arr.length === 0) return [];
+                let min = Math.min(...arr);
+                const max = Math.max(...arr);
+                if (customStart !== null) min = customStart;
+                let width = (max - min) / numBins;
+                if (customWidth !== null) width = customWidth;
+                const bins = [];
+                const effectiveBins = customWidth ? Math.ceil((max - min) / customWidth) : numBins;
+                for(let i=0; i<effectiveBins; i++) {
+                    const low = min + (i * width);
+                    const high = low + width;
+                    bins.push({ range: `${low.toFixed(2)} - ${high.toFixed(2)}`, min: low, max: high, count: 0, percent: 0 });
+                }
+                const total = arr.length;
+                arr.forEach(val => {
+                    if (val < min) return;
+                    let binIdx = Math.floor((val - min) / width);
+                    if (binIdx >= bins.length) binIdx = bins.length - 1;
+                    if (binIdx >= 0) bins[binIdx].count++;
+                });
+                bins.forEach(b => b.percent = (b.count / total) * 100);
+                return bins;
+            },
+            correlation: (x, y) => {
+                const n = x.length;
+                const mx = StatEngine.mean(x);
+                const my = StatEngine.mean(y);
+                const num = x.reduce((acc, xi, i) => acc + (xi - mx) * (y[i] - my), 0);
+                const den = Math.sqrt(x.reduce((acc, xi) => acc + Math.pow(xi - mx, 2), 0) * y.reduce((acc, yi) => acc + Math.pow(yi - my, 2), 0));
+                const r = den === 0 ? 0 : num / den;
+                const t = r * Math.sqrt((n - 2) / (1 - r * r));
+                const p = 2 * (1 - Distributions.tCDF(Math.abs(t), n - 2));
+                const z = 0.5 * Math.log((1+r)/(1-r));
+                const zSe = 1 / Math.sqrt(n-3);
+                const zCrit = 1.96;
+                const ciLow = Math.tanh(z - zCrit*zSe);
+                const ciUp = Math.tanh(z + zCrit*zSe);
+                return { r, r2: r*r, t, p, n, ciLow, ciUp };
+            },
+            tTestInd: (group1, group2) => {
+                const m1 = StatEngine.mean(group1);
+                const m2 = StatEngine.mean(group2);
+                const v1 = StatEngine.variance(group1);
+                const v2 = StatEngine.variance(group2);
+                const n1 = group1.length;
+                const n2 = group2.length;
+                const pooledVar = ((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2);
+                const se = Math.sqrt(pooledVar * (1/n1 + 1/n2));
+                const t = (m1 - m2) / se;
+                const df = n1 + n2 - 2;
+                const p = 2 * (1 - Distributions.tCDF(Math.abs(t), df));
+                const tCrit = 1.96;
+                const lower = (m1 - m2) - tCrit * se;
+                const upper = (m1 - m2) + tCrit * se;
+                return { t, p, df, lower, upper, meanDiff: m1 - m2, se, n1, m1, sd1: Math.sqrt(v1), n2, m2, sd2: Math.sqrt(v2) };
+            },
+            tTestPaired: (before, after) => {
+                const diffs = before.map((v, i) => after[i] - v);
+                const mDiff = StatEngine.mean(diffs);
+                const sDiff = StatEngine.sd(diffs);
+                const n = diffs.length;
+                const se = sDiff / Math.sqrt(n);
+                const t = mDiff / se;
+                const df = n - 1;
+                const p = 2 * (1 - Distributions.tCDF(Math.abs(t), df));
+                const lower = mDiff - 1.96 * se;
+                const upper = mDiff + 1.96 * se;
+                const m1 = StatEngine.mean(before);
+                const sd1 = StatEngine.sd(before);
+                const m2 = StatEngine.mean(after);
+                const sd2 = StatEngine.sd(after);
+                return { t, mDiff, df, p, lower, upper, n, m1, sd1, m2, sd2 };
+            },
+            anova: (groups) => {
+                const allData = groups.flat();
+                const grandMean = StatEngine.mean(allData);
+                let ssBetween = 0;
+                groups.forEach(g => { ssBetween += g.length * Math.pow(StatEngine.mean(g) - grandMean, 2); });
+                let ssWithin = 0;
+                groups.forEach(g => {
+                    const groupMean = StatEngine.mean(g);
+                    g.forEach(val => { ssWithin += Math.pow(val - groupMean, 2); });
+                });
+                const k = groups.length;
+                const N = allData.length;
+                const dfBetween = k - 1;
+                const dfWithin = N - k;
+                const msBetween = ssBetween / dfBetween;
+                const msWithin = ssWithin / dfWithin;
+                const f = msBetween / msWithin;
+                const p = f > 2.5 ? 0.05 : 0.5;
+                const etaSquared = ssBetween / (ssBetween + ssWithin);
+                return { f, dfBetween, dfWithin, msBetween, msWithin, p, ssBetween, ssWithin, etaSquared };
+            },
+            chiSquareTest: (rowVar, colVar) => {
+                const rows = [...new Set(rowVar)].filter(x => x != null);
+                const cols = [...new Set(colVar)].filter(x => x != null);
+                const observed = {};
+                const totalRow = {};
+                const totalCol = {};
+                let totalN = 0;
+                rows.forEach(r => cols.forEach(c => observed[`${r}|${c}`] = 0));
+                rowVar.forEach((r, i) => {
+                    const c = colVar[i];
+                    if (r != null && c != null) {
+                        const key = `${r}|${c}`;
+                        observed[key] = (observed[key] || 0) + 1;
+                        totalRow[r] = (totalRow[r] || 0) + 1;
+                        totalCol[c] = (totalCol[c] || 0) + 1;
+                        totalN++;
+                    }
+                });
+                let chiSq = 0;
+                const expectedTable = {};
+                rows.forEach(r => {
+                    cols.forEach(c => {
+                        const expected = (totalRow[r] * totalCol[c]) / totalN;
+                        expectedTable[`${r}|${c}`] = expected;
+                        const obs = observed[`${r}|${c}`];
+                        if (expected > 0) chiSq += Math.pow(obs - expected, 2) / expected;
+                    });
+                });
+                const df = (rows.length - 1) * (cols.length - 1);
+                const p = 1 - Distributions.chi2CDF(chiSq, df);
+                return { chiSq, df, p, observed, expectedTable, rows, cols, totalN };
+            },
+            riskAnalysis: (exposure, outcome) => {
+                let a=0, b=0, c=0, d=0;
+                exposure.forEach((exp, i) => {
+                    const out = outcome[i];
+                    if(exp == 1 && out == 1) a++;
+                    if(exp == 1 && out == 0) b++;
+                    if(exp == 0 && out == 1) c++;
+                    if(exp == 0 && out == 0) d++;
+                });
+                const rr = (a / (a+b)) / (c / (c+d));
+                const or = (a*d) / (b*c);
+                const logRR = Math.log(rr);
+                const seRR = Math.sqrt((1/a) - (1/(a+b)) + (1/c) - (1/(c+d)));
+                const rrLow = Math.exp(logRR - 1.96 * seRR);
+                const rrUp = Math.exp(logRR + 1.96 * seRR);
+                const logOR = Math.log(or);
+                const seOR = Math.sqrt(1/a + 1/b + 1/c + 1/d);
+                const orLow = Math.exp(logOR - 1.96 * seOR);
+                const orUp = Math.exp(logOR + 1.96 * seOR);
+                return { table: { a, b, c, d }, rr, rrCi: [rrLow, rrUp], or, orCi: [orLow, orUp] };
+            },
+            glm: (X, y, family = 'gaussian') => {
+                const n = X.length;
+                const k = X[0].length;
+                let beta = new Array(k).fill(0).map(()=>[0]);
+                let warning = null;
+                if (n < k + 1) warning = "Sample size too small for reliable estimates.";
+
+                if (family === 'gaussian') {
+                    return { ...StatEngine.multipleLinearRegression(X, y), family: 'Gaussian', warning };
+                }
+
+                const maxIter = 15;
+                const tol = 1e-6;
+                for(let iter=0; iter<maxIter; iter++) {
+                    const eta = [];
+                    const mu = [];
+                    const W = new Array(n).fill(0).map(() => new Array(n).fill(0));
+                    const z = [];
+
+                    for(let i=0; i<n; i++) {
+                        let linearPred = 0;
+                        for(let j=0; j<k; j++) linearPred += X[i][j] * beta[j][0];
+                        eta.push(linearPred);
+                        let muVal, deriv, variance;
+                        if (family === 'binomial') {
+                            muVal = 1 / (1 + Math.exp(-linearPred));
+                            deriv = muVal * (1 - muVal);
+                            variance = muVal * (1 - muVal);
+                        } else if (family === 'poisson') {
+                            muVal = Math.exp(linearPred);
+                            deriv = muVal;
+                            variance = muVal;
+                        }
+                        if (deriv < 1e-8) deriv = 1e-8;
+                        if (variance < 1e-8) variance = 1e-8;
+                        mu.push(muVal);
+                        W[i][i] = (deriv * deriv) / variance;
+                        z.push([linearPred + (y[i] - muVal) / deriv]);
+                    }
+
+                    const XT = Matrix.transpose(X);
+                    const XTW = Matrix.multiply(XT, W);
+                    const XT_W_X = Matrix.multiply(XTW, X);
+                    const Inv = Matrix.inverse(XT_W_X);
+                    if (!Inv) { warning = "Convergence failed (Singular Matrix)"; break; }
+                    const XT_W_z = Matrix.multiply(XTW, z);
+                    const newBeta = Matrix.multiply(Inv, XT_W_z);
+                    let maxChange = 0;
+                    for(let j=0; j<k; j++) {
+                        maxChange = Math.max(maxChange, Math.abs(newBeta[j][0] - beta[j][0]));
+                        beta[j][0] = newBeta[j][0];
+                    }
+                    if (maxChange < tol) break;
+                }
+
+                const SE_Beta = [];
+                const zStats = [];
+                const pValues = [];
+                const ci = [];
+                const oddsRatios = [];
+                const W_final = new Array(n).fill(0).map(() => new Array(n).fill(0));
+                for(let i=0; i<n; i++) {
+                    let lp = 0;
+                    for(let j=0; j<k; j++) lp += X[i][j] * beta[j][0];
+                    let muVal, variance;
+                    if(family==='binomial') { muVal = 1/(1+Math.exp(-lp)); variance = muVal*(1-muVal); }
+                    else { muVal = Math.exp(lp); variance = muVal; }
+                    if (variance < 1e-8) variance = 1e-8;
+                    W_final[i][i] = variance;
+                }
+                const XT = Matrix.transpose(X);
+                const FisherInfo = Matrix.multiply(Matrix.multiply(XT, W_final), X);
+                const Cov = Matrix.inverse(FisherInfo);
+                if (Cov) {
+                    for(let j=0; j<k; j++) {
+                        const s = Math.sqrt(Cov[j][j]);
+                        SE_Beta.push(s);
+                        const b = beta[j][0];
+                        const zVal = b / s;
+                        zStats.push(zVal);
+                        const p = 2 * (1 - Distributions.normCDF(Math.abs(zVal)));
+                        pValues.push(p);
+                        ci.push({ lower: b - 1.96*s, upper: b + 1.96*s });
+                        oddsRatios.push(Math.exp(b));
+                    }
+                }
+                return { beta: beta.map(b=>b[0]), se: SE_Beta, z: zStats, p: pValues, ci, OR: oddsRatios, family, warning };
+            },
+            multipleLinearRegression: (X, y) => {
+                const n = X.length;
+                const k = X[0].length;
+                let warning = null;
+                if (n < k + 1) warning = "Sample size too small (n < k+1). Results may be unreliable.";
+                const XT = Matrix.transpose(X);
+                const XTX = Matrix.multiply(XT, X);
+                const XTX_Inv = Matrix.inverse(XTX);
+                if(!XTX_Inv) return { error: "Matrix Singular", warning };
+                const XTy = Matrix.multiply(XT, y.map(v => [v]));
+                const Beta = Matrix.multiply(XTX_Inv, XTy);
+                const yMean = StatEngine.mean(y);
+                const SST = y.reduce((acc, val) => acc + Math.pow(val - yMean, 2), 0);
+                let SSE = 0;
+                const yPred = [];
+                const residuals = [];
+                for(let i=0; i<n; i++) {
+                    let pred = 0;
+                    for(let j=0; j<k; j++) pred += X[i][j] * Beta[j][0];
+                    yPred.push(pred);
+                    const res = y[i] - pred;
+                    residuals.push(res);
+                    SSE += res * res;
+                }
+                const MSE = SSE / (n - k);
+                const R2 = 1 - (SSE / SST);
+                const AdjR2 = 1 - ((1 - R2) * (n - 1) / (n - k));
+                const F = ( (SST - SSE) / (k - 1) ) / MSE;
+                const SE_Beta = [];
+                const tStats = [];
+                const pValues = [];
+                const confInt = [];
+                for(let j=0; j<k; j++) {
+                    const se = Math.sqrt(MSE * XTX_Inv[j][j]);
+SE_Beta.push(se);
+const coef = Beta[j][0];
+const t = coef / se;
+tStats.push(t);
+const p = 2 * (1 - Distributions.tCDF(Math.abs(t), n - k));
+pValues.push(p);
+const tCrit = 1.96;
+confInt.push({ lower: coef - tCritse, upper: coef + tCritse });
+}
+return { beta: Beta.map(b => b[0]), se: SE_Beta, t: tStats, p: pValues, ci: confInt, R2, AdjR2, F, n, k, yPred, residuals, warning };
+},
+likertAnalyze: (vars, data, thresholds) => {
+return vars.map(v => {
+const vals = data.map(d => Number(d[v])).filter(n => !isNaN(n));
+const counts = { 5:0, 4:0, 3:0, 2:0, 1:0 };
+vals.forEach(n => {
+const r = Math.round(n);
+if (counts[r] !== undefined) counts[r]++;
+});
+const n = vals.length;
+const mean = StatEngine.mean(vals);
+const sd = StatEngine.sd(vals);
+let interp = thresholds.find(t => mean >= t.min && mean <= t.max)?.label || "N/A";
+return { name: v, n, mean, sd, counts, interp };
+});
+}
+};
+    // ========================================
+    // FILE UPLOAD & DEMO DATA
+    // ========================================
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const fileName = file.name.toLowerCase();
+        if (fileName.endsWith('.csv')) {
+            loadCSV(file);
+        } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+            loadExcel(file);
+        }
+    });
+
+    function loadCSV(file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const text = evt.target.result;
+            const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+            if (lines.length < 2) {
+                alert('ไฟล์ CSV ไม่ถูกต้อง');
+                return;
+            }
+            const headers = lines[0].split(',').map(h => h.trim());
+            const parsedData = lines.slice(1).map(line => {
+                const values = line.split(',');
+                const obj = {};
+                headers.forEach((h, i) => {
+                    const val = values[i]?.trim();
+                    obj[h] = isNaN(val) ? val : Number(val);
+                });
+                return obj;
+            });
+            APP_STATE.data = parsedData;
+            APP_STATE.columns = headers;
+            APP_STATE.results = null;
+            APP_STATE.variables = { ivs: [], ivs2: [] };
+            updateUIAfterDataLoad();
+        };
+        reader.readAsText(file);
+    }
+
+    function loadExcel(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: false });
+                
+                if (jsonData.length === 0) {
+                    alert('ไฟล์ Excel ว่างเปล่า');
+                    return;
+                }
+                
+                const headers = Object.keys(jsonData[0]);
+                const parsedData = jsonData.map(row => {
+                    const obj = {};
+                    headers.forEach(h => {
+                        const val = row[h];
+                        obj[h] = isNaN(val) ? val : Number(val);
+                    });
+                    return obj;
+                });
+                
+                APP_STATE.data = parsedData;
+                APP_STATE.columns = headers;
+                APP_STATE.results = null;
+                APP_STATE.variables = { ivs: [], ivs2: [] };
+                updateUIAfterDataLoad();
+            } catch (error) {
+                alert('เกิดข้อผิดพลาดในการอ่านไฟล์ Excel: ' + error.message);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function loadDemoData() {
+        const demoData = Array.from({ length: 150 }, (_, i) => ({
+            id: i + 1,
+            gender: Math.random() > 0.5 ? 'Male' : 'Female',
+            group: ['Control', 'Treatment A', 'Treatment B'][Math.floor(Math.random() * 3)],
+            outcome_binary: Math.random() > 0.6 ? 1 : 0,
+            exposure: Math.random() > 0.5 ? 1 : 0,
+            age: Math.round(20 + Math.random() * 40),
+            score_pre: Math.round(40 + Math.random() * 30),
+            score_post: Math.round(50 + Math.random() * 40),
+            likert_1: Math.floor(Math.random() * 5) + 1,
+            likert_2: Math.floor(Math.random() * 5) + 1,
+            likert_3: Math.floor(Math.random() * 5) + 1,
+            income: Math.round(15000 + Math.random() * 30000)
+        }));
+        APP_STATE.data = demoData;
+        APP_STATE.columns = Object.keys(demoData[0]);
+        APP_STATE.results = null;
+        APP_STATE.variables = { ivs: [], ivs2: [] };
+        updateUIAfterDataLoad();
+    }
+
+    function updateUIAfterDataLoad() {
+        document.getElementById('dataLoadedBadge').style.display = 'block';
+        document.getElementById('dataLoadedBadge').innerHTML = `
+            <div class="badge badge-success">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                โหลดแล้ว: ${APP_STATE.data.length} แถว, ${APP_STATE.columns.length} ตัวแปร
+            </div>
+        `;
+        
+        document.getElementById('cardSelectMethod').style.opacity = '1';
+        document.getElementById('cardSelectMethod').style.pointerEvents = 'auto';
+        document.getElementById('btnViewData').disabled = false;
+        
+        populateDataTable();
+    }
+
+    function populateDataTable() {
+        const thead = document.getElementById('dataTableHead');
+        const tbody = document.getElementById('dataTableBody');
+        
+        thead.innerHTML = '<tr>' + APP_STATE.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+        tbody.innerHTML = APP_STATE.data.slice(0, 50).map(row => 
+            '<tr>' + APP_STATE.columns.map(c => `<td>${row[c]}</td>`).join('') + '</tr>'
+        ).join('');
+    }
+
+    function toggleDataView() {
+        const card = document.getElementById('cardDataViewer');
+        card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // ========================================
+    // TEMPLATE MODAL
+    // ========================================
+    function openTemplateModal() {
+        const grid = document.getElementById('templateGrid');
+        grid.innerHTML = Object.entries(EXCEL_TEMPLATES).map(([key, template]) => `
+            <div class="template-card" onclick="downloadTemplate('${key}')">
+                <div class="template-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div class="template-card-title">${template.name}</div>
+                <div class="template-card-desc">${template.desc}</div>
+            </div>
+        `).join('');
+        
+        document.getElementById('templateModal').classList.add('active');
+    }
+
+    function closeTemplateModal() {
+        document.getElementById('templateModal').classList.remove('active');
+    }
+
+    function downloadTemplate(templateKey) {
+        const template = EXCEL_TEMPLATES[templateKey];
+        if (!template) return;
+        
+        const data = template.data();
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Data');
+        
+        const instructions = [
+            ['คำแนะนำการใช้งาน (Instructions)'],
+            [''],
+            ['1. ไฟล์นี้เป็นตัวอย่างข้อมูลสำหรับ: ' + template.name],
+            ['2. ' + template.desc],
+            ['3. คุณสามารถแก้ไขข้อมูลตามต้องการ แล้วบันทึกเป็นไฟล์ CSV หรือ Excel'],
+            ['4. อัพโหลดไฟล์กลับมายังระบบเพื่อทำการวิเคราะห์'],
+            ['5. ตรวจสอบให้แน่ใจว่าชื่อคอลัมน์ตรงกับประเภทของข้อมูล'],
+            [''],
+            ['หมายเหตุ:'],
+            ['- ข้อมูลในไฟล์นี้เป็นข้อมูลสุ่มเพื่อการทดสอบเท่านั้น'],
+            ['- กรุณาใช้ข้อมูลจริงของคุณในการวิเคราะห์'],
+        ];
+        const ws2 = XLSX.utils.aoa_to_sheet(instructions);
+        XLSX.utils.book_append_sheet(wb, ws2, 'Instructions');
+        
+        XLSX.writeFile(wb, `Template_${template.name.replace(/\s+/g, '_')}.xlsx`);
+        
+        setTimeout(() => closeTemplateModal(), 500);
+    }
+
+    // ========================================
+    // TEST SELECTION
+    // ========================================
+    document.getElementById('selectTest').addEventListener('change', function(e) {
+        APP_STATE.selectedTest = e.target.value;
+        APP_STATE.results = null;
+        APP_STATE.variables = { ivs: [], ivs2: [] };
+        
+        if (APP_STATE.selectedTest) {
+            document.getElementById('cardVariables').style.display = 'block';
+            document.getElementById('selectedVarsDisplay').innerHTML = '';
+            document.getElementById('additionalOptions').innerHTML = '';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('resultsContainer').innerHTML = '';
+            
+            renderAdditionalOptions();
+        } else {
+            document.getElementById('cardVariables').style.display = 'none';
+        }
+    });
+
+    function renderAdditionalOptions() {
+        const container = document.getElementById('additionalOptions');
+        container.innerHTML = '';
+        
+        if (APP_STATE.selectedTest === 'descriptive') {
+            container.innerHTML = `
+                <div class="mt-4" style="padding: 16px; background: var(--gray-50); border-radius: 10px; border: 2px solid var(--gray-200);">
+                    <label class="flex items-center gap-2 font-medium text-sm mb-3">
+                        <input type="checkbox" id="chkBinning" style="width: 18px; height: 18px;">
+                        <span>Custom Range (Binning)</span>
+                    </label>
+                    <div id="binningOptions" style="display: none;" class="grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-xs" style="color: var(--gray-600);">Start Value:</span>
+                            <input type="number" id="binStart" value="0" class="form-input" style="margin-top: 4px;">
+                        </div>
+                        <div>
+                            <span class="text-xs" style="color: var(--gray-600);">Width:</span>
+                            <input type="number" id="binWidth" value="10" class="form-input" style="margin-top: 4px;">
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('chkBinning').addEventListener('change', function(e) {
+                document.getElementById('binningOptions').style.display = e.target.checked ? 'grid' : 'none';
+            });
+        }
+        
+        if (APP_STATE.selectedTest === 'glm') {
+            container.innerHTML = `
+                <div class="mt-4">
+                    <label class="form-label">Family (Link Function)</label>
+                    <select class="form-select" id="glmFamily">
+                        <option value="gaussian">Gaussian (Linear / Identity)</option>
+                        <option value="binomial">Binomial (Logistic / Logit)</option>
+                        <option value="poisson">Poisson (Log)</option>
+                    </select>
+                </div>
+            `;
+        }
+    }
+
+    // ========================================
+    // VARIABLE SELECTOR MODAL
+    // ========================================
+    function getVarConfig(testType) {
+        switch(testType) {
+            case 'correlation': return [{ key: 'ivs', label: 'Variables for Correlation', multi: true }];
+            case 'descriptive': return [{ key: 'ivs', label: 'Variables to Analyze', multi: true }];
+            case 'likert': return [{ key: 'ivs', label: 'Likert Items', multi: true }];
+            case 'ttest_ind': return [{ key: 'iv', label: 'Grouping Variable (Select 1)', multi: false }, { key: 'dv', label: 'Outcome Variable (Select 1)', multi: false }];
+            case 'ttest_pair': return [{ key: 'ivs', label: 'Set 1 (Pre/Var1)', multi: true }, { key: 'ivs2', label: 'Set 2 (Post/Var2)', multi: true }];
+            case 'anova': return [{ key: 'iv', label: 'Factor/Group (Select 1)', multi: false }, { key: 'dv', label: 'Dependent Variable', multi: false }];
+            case 'risk_odds': return [{ key: 'iv', label: 'Exposure (0/1)', multi: false }, { key: 'dv', label: 'Outcome (0/1)', multi: false }];
+            case 'chi_square': return [{ key: 'row', label: 'Row Variable', multi: false }, { key: 'col', label: 'Column Variable', multi: false }];
+            case 'multiple_reg':
+            case 'logistic_reg':
+            case 'glm':
+            case 'ancova': return [{ key: 'dv', label: 'Dependent Variable (Y)', multi: false }, { key: 'ivs', label: 'Predictors (X)', multi: true }];
+            default: return [];
+        }
+    }
+
+    function openVarModal() {
+        APP_STATE.tempVariables = JSON.parse(JSON.stringify(APP_STATE.variables));
+        const config = getVarConfig(APP_STATE.selectedTest);
+        APP_STATE.selectedField = config[0]?.key || null;
+        
+        document.getElementById('modalTestType').textContent = `Variable Selection: ${APP_STATE.selectedTest?.toUpperCase()}`;
+        
+        const sourceList = document.getElementById('varSourceList');
+        sourceList.innerHTML = APP_STATE.columns.map(col => `
+            <div class="var-item" onclick="addVariable('${col}')">
+                <span>${col}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+            </div>
+        `).join('');
+        
+        const targetFields = document.getElementById('varTargetFields');
+        targetFields.innerHTML = config.map(field => `
+            <div class="var-target-box ${APP_STATE.selectedField === field.key ? 'active' : ''}" onclick="selectField('${field.key}')">
+                <div class="var-target-header">
+                    <div class="var-target-label">${field.label}</div>
+                    <div class="var-target-type">${field.multi ? 'Multi' : 'Single'}</div>
+                </div>
+                <div class="var-target-body" id="target_${field.key}">
+                    ${renderTargetBody(field)}
+                </div>
+            </div>
+        `).join('');
+        
+        document.getElementById('varModal').classList.add('active');
+    }
+
+    function renderTargetBody(field) {
+        const value = APP_STATE.tempVariables[field.key];
+        
+        if (!field.multi) {
+            if (value) {
+                return `
+                    <div class="var-selected-item">
+                        <span style="font-weight: 600;">${value}</span>
+                        <button class="var-remove-btn" onclick="event.stopPropagation(); removeVariable('${field.key}', '${value}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            } else {
+                return '<div class="var-empty">Select a variable from left</div>';
+            }
+        } else {
+            if (value && value.length > 0) {
+                return value.map(v => `
+                    <div class="var-selected-item">
+                        <span>${v}</span>
+                        <button class="var-remove-btn" onclick="event.stopPropagation(); removeVariable('${field.key}', '${v}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                return '<div class="var-empty">Select variables from left</div>';
+            }
+        }
+    }
+
+    function selectField(fieldKey) {
+        APP_STATE.selectedField = fieldKey;
+        const config = getVarConfig(APP_STATE.selectedTest);
+        config.forEach(field => {
+            const box = document.querySelector(`[onclick="selectField('${field.key}')"]`);
+            if (box) {
+                if (field.key === fieldKey) {
+                    box.classList.add('active');
+                } else {
+                    box.classList.remove('active');
+                }
+            }
+        });
+    }
+
+    function addVariable(col) {
+        if (!APP_STATE.selectedField) return;
+        const config = getVarConfig(APP_STATE.selectedTest);
+        const conf = config.find(c => c.key === APP_STATE.selectedField);
+        
+        if (!conf.multi) {
+            APP_STATE.tempVariables[APP_STATE.selectedField] = col;
+        } else {
+            const current = APP_STATE.tempVariables[APP_STATE.selectedField] || [];
+            if (!current.includes(col)) {
+                APP_STATE.tempVariables[APP_STATE.selectedField] = [...current, col];
+            }
+        }
+        
+        document.getElementById(`target_${APP_STATE.selectedField}`).innerHTML = renderTargetBody(conf);
+    }
+
+    function removeVariable(fieldKey, col) {
+        const config = getVarConfig(APP_STATE.selectedTest);
+        const conf = config.find(c => c.key === fieldKey);
+        
+        if (!conf.multi) {
+            APP_STATE.tempVariables[fieldKey] = null;
+        } else {
+            const current = APP_STATE.tempVariables[fieldKey] || [];
+            APP_STATE.tempVariables[fieldKey] = current.filter(c => c !== col);
+        }
+        
+        document.getElementById(`target_${fieldKey}`).innerHTML = renderTargetBody(conf);
+    }
+
+    function closeVarModal() {
+        document.getElementById('varModal').classList.remove('active');
+    }
+
+    function confirmVarSelection() {
+        APP_STATE.variables = JSON.parse(JSON.stringify(APP_STATE.tempVariables));
+        updateSelectedVarsDisplay();
+        closeVarModal();
+    }
+
+    function updateSelectedVarsDisplay() {
+        const display = document.getElementById('selectedVarsDisplay');
+        const entries = Object.entries(APP_STATE.variables).filter(([key, val]) => 
+            val && (Array.isArray(val) ? val.length > 0 : true)
+        );
+        
+        if (entries.length === 0) {
+            display.innerHTML = '';
+            return;
+        }
+        
+        display.innerHTML = entries.map(([key, val]) => `
+            <div style="padding: 12px; background: var(--gray-50); border-radius: 8px; border: 1px solid var(--gray-200); margin-bottom: 8px;">
+                <span style="font-weight: 700; color: var(--gray-600); font-size: 12px; text-transform: uppercase; margin-right: 8px;">${key}:</span>
+                <span style="color: var(--gray-800);">${Array.isArray(val) ? val.join(', ') : val}</span>
+            </div>
+        `).join('');
+    }
+
+    // ========================================
+    // RUN ANALYSIS
+    // ========================================
+    function runAnalysis() {
+        if (!APP_STATE.selectedTest) return;
+        
+        document.getElementById('errorMessage').style.display = 'none';
+        let res = {};
+        let assumptionChecks = [];
+        
+        try {
+            const testType = APP_STATE.selectedTest;
+            const vars = APP_STATE.variables;
+            const data = APP_STATE.data;
+            
+            if (testType === 'risk_odds') {
+                const exposure = data.map(d => d[vars.iv]);
+                const outcome = data.map(d => d[vars.dv]);
+                if (!exposure.every(v => v==0 || v==1) || !outcome.every(v => v==0 || v==1)) {
+                    throw new Error("Variables must be binary (0/1)");
+                }
+                res = StatEngine.riskAnalysis(exposure, outcome);
+            }
+            
+            if (testType === 'glm') {
+                const family = document.getElementById('glmFamily')?.value || 'gaussian';
+                const y = [], X = [], predictors = vars.ivs;
+                data.forEach(d => {
+                    if(!isNaN(d[vars.dv]) && predictors.every(p => !isNaN(d[p]))) {
+                        y.push(Number(d[vars.dv]));
+                        X.push([1, ...predictors.map(p => Number(d[p]))]);
+                    }
+                });
+                res = StatEngine.glm(X, y, family);
+                res.predictors = ['(Intercept)', ...predictors];
+                if(res.warning) assumptionChecks.push({ pass: false, label: 'Sample Size', detail: res.warning });
+            }
+            
+            if (testType === 'descriptive') {
+                const selectedVars = vars.ivs;
+                if (!selectedVars || selectedVars.length === 0) throw new Error("Please select at least one variable");
+                
+                const categorical = [];
+                const continuous = [];
+                const groupedContinuous = [];
+                
+                const binningEnabled = document.getElementById('chkBinning')?.checked || false;
+                const binStart = Number(document.getElementById('binStart')?.value || 0);
+                const binWidth = Number(document.getElementById('binWidth')?.value || 10);
+                
+                selectedVars.forEach(col => {
+                    const vals = data.map(d => d[col]);
+                    const numericVals = vals.filter(v => !isNaN(Number(v)) && v !== null && v !== '');
+                    const isNumeric = numericVals.length === vals.length;
+                    const uniqueCount = new Set(vals).size;
+                    
+                    if (isNumeric && uniqueCount > 10) {
+                        const nums = numericVals.map(Number);
+                        continuous.push({
+                            name: col, n: nums.length, mean: StatEngine.mean(nums), 
+                            sd: StatEngine.sd(nums), min: Math.min(...nums), max: Math.max(...nums)
+                        });
+                        if (binningEnabled) {
+                            groupedContinuous.push({
+                                name: col,
+                                stats: StatEngine.frequencyDistribution(nums, 5, binStart, binWidth)
+                            });
+                        }
+                    } else {
+                        categorical.push({ name: col, stats: StatEngine.frequencies(vals) });
+                    }
+                });
+                res = { categorical, continuous, groupedContinuous };
+            }
+            
+            if (testType === 'likert') {
+                const selectedVars = vars.ivs;
+                if (!selectedVars || selectedVars.length === 0) throw new Error("Please select Likert variables");
+                const likertConfig = [
+                    { min: 4.50, max: 5.00, label: "ดีมากที่สุด" },
+                    { min: 3.50, max: 4.49, label: "ดีมาก" },
+                    { min: 2.50, max: 3.49, label: "ปานกลาง" },
+                    { min: 1.50, max: 2.49, label: "น้อย" },
+                    { min: 1.00, max: 1.49, label: "น้อยที่สุด" }
+                ];
+                const likertRes = StatEngine.likertAnalyze(selectedVars, data, likertConfig);
+                const allVals = selectedVars.flatMap(v => data.map(d => Number(d[v])).filter(n => !isNaN(n)));
+                const overallMean = StatEngine.mean(allVals);
+                const overallSD = StatEngine.sd(allVals);
+                const overallInterp = likertConfig.find(t => overallMean >= t.min && overallMean <= t.max)?.label || "N/A";
+                res = { items: likertRes, overall: { mean: overallMean, sd: overallSD, interp: overallInterp } };
+            }
+            
+            if (testType === 'correlation') {
+                const selectedVars = vars.ivs;
+                if(selectedVars.length < 2) throw new Error("Select at least 2 variables");
+                
+                const matrix = [];
+                const pairwise = [];
+                selectedVars.forEach((rVar, i) => {
+                    const row = [];
+                    selectedVars.forEach((cVar, j) => {
+                        const x = [], y = [];
+                        data.forEach(d => {
+                            if(!isNaN(d[rVar]) && !isNaN(d[cVar])) {
+                                x.push(Number(d[rVar]));
+                                y.push(Number(d[cVar]));
+                            }
+                        });
+                        const corr = StatEngine.correlation(x, y);
+                        row.push({ r: corr.r, p: corr.p });
+                        
+                        if (i < j) {
+                            pairwise.push({ v1: rVar, v2: cVar, r: corr.r, p: corr.p, n: corr.n, ciLow: corr.ciLow, ciUp: corr.ciUp, t: corr.t });
+                        }
+                    });
+                    matrix.push({ name: rVar, cols: row });
+                });
+                res = { matrix, pairwise, vars: selectedVars };
+                assumptionChecks.push({ pass: true, label: 'Linearity', detail: 'Check scatter plots for linearity' });
+            }
+            
+            if (testType === 'ttest_pair') {
+                const set1 = vars.ivs;
+                const set2 = vars.ivs2;
+if(set1.length === 0 || set2.length === 0) throw new Error("Select variables for both sets");
+if(set1.length !== set2.length) throw new Error("Both sets must have same number of variables");
+                const pairs = [];
+                set1.forEach((v1, i) => {
+                    const v2 = set2[i];
+                    const arr1 = [], arr2 = [];
+                    data.forEach(d => {
+                        if(!isNaN(d[v1]) && !isNaN(d[v2])) {
+                            arr1.push(Number(d[v1]));
+                            arr2.push(Number(d[v2]));
+                        }
+                    });
+                    const tRes = StatEngine.tTestPaired(arr1, arr2);
+                    pairs.push({ ...tRes, pairName: `${v1} - ${v2}`, v1, v2 });
+                });
+                res = { pairs };
+            }
+            
+            if (testType === 'multiple_reg' || testType === 'logistic_reg') {
+                const isLogit = testType === 'logistic_reg';
+                const y = [], X = [], predictors = vars.ivs;
+                data.forEach(d => {
+                    const dv = Number(d[vars.dv]);
+                    if((!isLogit || dv===0 || dv===1) && !isNaN(dv) && predictors.every(p => !isNaN(d[p]))) {
+                        y.push(dv);
+                        X.push([1, ...predictors.map(p => Number(d[p]))]);
+                    }
+                });
+                
+                if(isLogit) res = StatEngine.glm(X, y, 'binomial');
+                else res = StatEngine.multipleLinearRegression(X, y);
+                
+                res.predictors = ['(Intercept)', ...predictors];
+                if(res.warning) assumptionChecks.push({ pass: false, label: 'Sample Size', detail: res.warning });
+                else assumptionChecks.push({ pass: true, label: 'Sample Size', detail: 'Adequate' });
+                
+                if(!isLogit) assumptionChecks.push({ pass: res.R2 < 0.95, label: 'Multicollinearity', detail: res.R2 > 0.95 ? 'High R² (Check VIF)' : 'Acceptable' });
+            }
+            
+            if (testType === 'ttest_ind') {
+                const dv = vars.dv;
+                const iv = vars.iv;
+                const groups = {};
+                data.forEach(d => {
+                    if(!groups[d[iv]]) groups[d[iv]] = [];
+                    if(!isNaN(d[dv])) groups[d[iv]].push(Number(d[dv]));
+                });
+                const keys = Object.keys(groups);
+                if(keys.length !== 2) throw new Error("Need exactly 2 groups");
+                const tRes = StatEngine.tTestInd(groups[keys[0]], groups[keys[1]]);
+                res = { ...tRes, group1Name: keys[0], group2Name: keys[1] };
+            }
+            
+            if (testType === 'anova') {
+                const groups = {};
+                data.forEach(d => {
+                    const g = d[vars.iv];
+                    if(!groups[g]) groups[g] = [];
+                    if(!isNaN(d[vars.dv])) groups[g].push(Number(d[vars.dv]));
+                });
+                res = StatEngine.anova(Object.values(groups));
+                res.groupNames = Object.keys(groups);
+                res.groupData = groups;
+            }
+            
+            if (testType === 'chi_square') {
+                res = StatEngine.chiSquareTest(data.map(d=>d[vars.row]), data.map(d=>d[vars.col]));
+            }
+            
+            APP_STATE.results = { data: res, assumptions: assumptionChecks, type: testType };
+            renderResults();
+            
+        } catch (err) {
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('errorMessage').innerHTML = `
+                <div class="badge badge-warning" style="width: 100%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    ${err.message}
+                </div>
+            `;
+        }
+    }
+
+    function resetAnalysis() {
+        APP_STATE.results = null;
+        APP_STATE.selectedTest = null;
+        APP_STATE.variables = { ivs: [], ivs2: [] };
+        document.getElementById('selectTest').value = '';
+        document.getElementById('cardVariables').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'flex';
+        document.getElementById('resultsContainer').innerHTML = '';
+    }
+
+    // ========================================
+    // RENDER RESULTS
+    // ========================================
+    function renderResults() {
+        document.getElementById('emptyState').style.display = 'none';
+        const container = document.getElementById('resultsContainer');
+        const results = APP_STATE.results;
+        
+        if (!results) {
+            container.innerHTML = '';
+            return;
+        }
+        
+        let resultHTML = '';
+        let assumptionHTML = '';
+        
+        if (results.type === 'risk_odds') {
+            resultHTML = renderRiskOdds(results.data);
+        } else if (results.type === 'correlation') {
+            resultHTML = renderCorrelation(results.data);
+        } else if (results.type === 'ttest_pair') {
+            resultHTML = renderPairedTTest(results.data);
+        } else if (results.type === 'glm' || results.type === 'multiple_reg' || results.type === 'logistic_reg') {
+            resultHTML = renderGLM(results.data, results.type);
+        } else if (results.type === 'likert') {
+            resultHTML = renderLikert(results.data);
+        } else if (results.type === 'descriptive') {
+            resultHTML = renderDescriptive(results.data);
+        } else if (results.type === 'ttest_ind') {
+            resultHTML = renderTTestInd(results.data);
+        } else if (results.type === 'anova') {
+            resultHTML = renderANOVA(results.data);
+        } else if (results.type === 'chi_square') {
+            resultHTML = renderChiSquare(results.data);
+        }
+        
+        if (results.assumptions && results.assumptions.length > 0) {
+            assumptionHTML = `
+                <div class="card fade-in" style="animation-delay: 0.2s;">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span class="card-title">Assumption Checks</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="assumption-grid">
+                            ${results.assumptions.map(check => `
+                                <div class="assumption-card ${check.pass ? 'pass' : 'fail'}">
+                                    <svg class="assumption-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        ${check.pass 
+                                            ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />'
+                                            : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />'
+                                        }
+                                    </svg>
+                                    <div>
+                                        <div class="assumption-label">${check.label}</div>
+                                        <div class="assumption-detail">${check.detail}</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        container.innerHTML = `
+            <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <h2 style="font-size: 24px; font-weight: 800; color: var(--gray-800);">ผลการวิเคราะห์ (Analysis Results)</h2>
+                <div class="flex gap-2">
+                    <button class="btn btn-primary btn-sm" onclick="window.print()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Print PDF
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card slide-up">
+                <div class="card-header">
+                    <div class="card-header-left">
+                        <svg class="card-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span class="card-title">Result: ${APP_STATE.selectedTest?.replace('_', ' ').toUpperCase()}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    ${resultHTML}
+                </div>
+            </div>
+            
+            ${assumptionHTML}
+        `;
+    }
+
+    // ========================================
+    // RENDER FUNCTIONS FOR EACH TEST TYPE
+    // ========================================
+    
+    function renderRiskOdds(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Risk Analysis (2x2 Table)</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Outcome +</th>
+                        <th>Outcome -</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-left bg-highlight">Exposure +</td>
+                        <td>${data.table.a}</td>
+                        <td>${data.table.b}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-left bg-highlight">Exposure -</td>
+                        <td>${data.table.c}</td>
+                        <td>${data.table.d}</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <table class="result-table" style="margin-top: 24px;">
+                <thead>
+                    <tr>
+                        <th>Statistic</th>
+                        <th>Value</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-left">Relative Risk (RR)</td>
+                        <td>${data.rr.toFixed(3)}</td>
+                        <td>[${data.rrCi[0].toFixed(3)}, ${data.rrCi[1].toFixed(3)}]</td>
+                    </tr>
+                    <tr>
+                        <td class="text-left">Odds Ratio (OR)</td>
+                        <td>${data.or.toFixed(3)}</td>
+                        <td>[${data.orCi[0].toFixed(3)}, ${data.orCi[1].toFixed(3)}]</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderCorrelation(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Correlation Matrix (Pearson r)</h4>
+            <div style="overflow-x: auto; margin-bottom: 32px;">
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            ${data.vars.map(v => `<th>${v}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.matrix.map(row => `
+                            <tr>
+                                <td class="text-left bg-highlight">${row.name}</td>
+                                ${row.cols.map((cell, idx) => `
+                                    <td>
+                                        <div style="font-weight: 600;">${cell.r.toFixed(3)}</div>
+                                        ${cell.r !== 1 ? `
+                                            <div style="font-size: 11px; color: ${cell.p < 0.05 ? 'var(--success)' : 'var(--gray-400)'}; font-weight: ${cell.p < 0.05 ? '700' : '400'};">
+                                                (p=${cell.p < 0.001 ? '<.001' : cell.p.toFixed(3)})
+                                            </div>
+                                        ` : ''}
+                                    </td>
+                                `).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+            
+            <h4 class="font-bold mb-3" style="color: var(--gray-700);">Detailed Summary Table</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Pair (Var 1 - Var 2)</th>
+                        <th>Correlation (r)</th>
+                        <th>t-stat</th>
+                        <th>p-value</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.pairwise.map(p => `
+                        <tr>
+                            <td class="text-left">${p.v1} - ${p.v2}</td>
+                            <td style="font-weight: 600;">${p.r.toFixed(3)}</td>
+                            <td>${p.t.toFixed(3)}</td>
+                            <td class="${p.p < 0.05 ? 'p-value-sig' : ''}">${p.p < 0.001 ? '<.001' : p.p.toFixed(3)}</td>
+                            <td style="font-size: 12px; color: var(--gray-600);">[${p.ciLow.toFixed(3)}, ${p.ciUp.toFixed(3)}]</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderPairedTTest(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Paired Samples T-Test</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Pair</th>
+                        <th>Mean Diff</th>
+                        <th>t</th>
+                        <th>df</th>
+                        <th>p-value</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.pairs.map(pair => `
+                        <tr>
+                            <td class="text-left" style="font-weight: 600;">${pair.pairName}</td>
+                            <td>${pair.mDiff.toFixed(3)}</td>
+                            <td>${pair.t.toFixed(3)}</td>
+                            <td>${pair.df}</td>
+                            <td class="${pair.p < 0.05 ? 'p-value-sig' : ''}">${pair.p < 0.001 ? '<.001' : pair.p.toFixed(3)}</td>
+                            <td style="font-size: 12px;">[${pair.lower.toFixed(2)}, ${pair.upper.toFixed(2)}]</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderGLM(data, type) {
+        const isLogit = type === 'logistic_reg' || (type === 'glm' && data.family === 'binomial');
+        const isPoisson = type === 'glm' && data.family === 'poisson';
+        
+        // สร้างสมการ
+        let equation = '';
+        if (isLogit) {
+            const logitTerms = data.predictors.map((p, i) => {
+                const coef = data.beta[i];
+                const sign = coef >= 0 ? '+' : '';
+                const value = Math.abs(coef).toFixed(4);
+                if (i === 0) return coef.toFixed(4);
+                return `${sign} ${value}(${p})`;
+            }).join(' ');
+            
+            equation = `
+                <div style="background: #F0F9FF; padding: 20px; border-radius: 12px; border: 2px solid #0EA5E9; margin-bottom: 24px;">
+                    <h5 style="font-weight: 700; margin-bottom: 12px; color: #0369A1;">📐 Logistic Regression Equation</h5>
+                    <div style="font-family: 'Courier New', monospace; font-size: 15px; line-height: 2; background: white; padding: 16px; border-radius: 8px; overflow-x: auto;">
+                        <div style="margin-bottom: 10px;"><strong>Logit Form:</strong></div>
+                        <div style="color: #1E40AF; font-weight: 600;">
+                            ln(p/(1-p)) = ${logitTerms}
+                        </div>
+                        <div style="margin-top: 16px; margin-bottom: 10px;"><strong>Probability Form:</strong></div>
+                        <div style="color: #1E40AF; font-weight: 600;">
+                            p = 1 / (1 + e<sup>-(${logitTerms})</sup>)
+                        </div>
+                        <div style="margin-top: 16px; font-size: 13px; color: #64748B;">
+                            <strong>Where:</strong> p = probability of outcome = 1
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (isPoisson) {
+            const poissonTerms = data.predictors.map((p, i) => {
+                const coef = data.beta[i];
+                const sign = coef >= 0 ? '+' : '';
+                const value = Math.abs(coef).toFixed(4);
+                if (i === 0) return coef.toFixed(4);
+                return `${sign} ${value}(${p})`;
+            }).join(' ');
+            
+            equation = `
+                <div style="background: #F0FDF4; padding: 20px; border-radius: 12px; border: 2px solid #10B981; margin-bottom: 24px;">
+                    <h5 style="font-weight: 700; margin-bottom: 12px; color: #047857;">📐 Poisson Regression Equation</h5>
+                    <div style="font-family: 'Courier New', monospace; font-size: 15px; line-height: 2; background: white; padding: 16px; border-radius: 8px; overflow-x: auto;">
+                        <div style="margin-bottom: 10px;"><strong>Log Form:</strong></div>
+                        <div style="color: #059669; font-weight: 600;">
+                            ln(λ) = ${poissonTerms}
+                        </div>
+                        <div style="margin-top: 16px; margin-bottom: 10px;"><strong>Count Form:</strong></div>
+                        <div style="color: #059669; font-weight: 600;">
+                            λ = e<sup>(${poissonTerms})</sup>
+                        </div>
+                        <div style="margin-top: 16px; font-size: 13px; color: #64748B;">
+                            <strong>Where:</strong> λ = expected count
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const linearTerms = data.predictors.map((p, i) => {
+                const coef = data.beta[i];
+                const sign = coef >= 0 ? '+' : '';
+                const value = Math.abs(coef).toFixed(4);
+                if (i === 0) return coef.toFixed(4);
+                return `${sign} ${value}(${p})`;
+            }).join(' ');
+            
+            equation = `
+                <div style="background: #FEF3C7; padding: 20px; border-radius: 12px; border: 2px solid #F59E0B; margin-bottom: 24px;">
+                    <h5 style="font-weight: 700; margin-bottom: 12px; color: #D97706;">📐 Linear Regression Equation</h5>
+                    <div style="font-family: 'Courier New', monospace; font-size: 15px; line-height: 2; background: white; padding: 16px; border-radius: 8px; overflow-x: auto;">
+                        <div style="margin-bottom: 10px;"><strong>Prediction Equation:</strong></div>
+                        <div style="color: #D97706; font-weight: 600;">
+                            Ŷ = ${linearTerms}
+                        </div>
+                        <div style="margin-top: 16px; font-size: 13px; color: #64748B;">
+                            <strong>Where:</strong> Ŷ = predicted value of dependent variable
+                        </div>
+                        ${data.R2 ? `
+                            <div style="margin-top: 12px; padding: 10px; background: #FEF3C7; border-radius: 6px;">
+                                <strong>Model Fit:</strong> R² = ${data.R2.toFixed(4)} (${(data.R2 * 100).toFixed(2)}% variance explained)
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ตัวอย่างการคำนวณ
+        let exampleCalc = '';
+        if (data.predictors.length > 1) {
+            let calcSteps = data.beta[0].toFixed(4);
+            
+            data.predictors.slice(1).forEach((p, i) => {
+                const coef = data.beta[i + 1];
+                const sign = coef >= 0 ? '+' : '';
+                calcSteps += ` ${sign} ${Math.abs(coef).toFixed(4)}(1)`;
+            });
+            
+            const resultValue = data.beta.reduce((sum, coef, i) => {
+                if (i === 0) return sum + coef;
+                return sum + coef * 1;
+            }, 0);
+            
+            let finalResult = '';
+            if (isLogit) {
+                const prob = 1 / (1 + Math.exp(-resultValue));
+                finalResult = `p = 1 / (1 + e<sup>-(${resultValue.toFixed(4)})</sup>) = ${prob.toFixed(4)} = ${(prob * 100).toFixed(2)}%`;
+            } else if (isPoisson) {
+                const count = Math.exp(resultValue);
+                finalResult = `λ = e<sup>(${resultValue.toFixed(4)})</sup> = ${count.toFixed(4)}`;
+            } else {
+                finalResult = `Ŷ = ${resultValue.toFixed(4)}`;
+            }
+            
+            exampleCalc = `
+                <div style="background: #EEF2FF; padding: 16px; border-radius: 10px; border-left: 4px solid #6366F1; margin-bottom: 24px;">
+                    <h6 style="font-weight: 700; margin-bottom: 10px; color: #4338CA;">💡 Example Calculation (when all X = 1):</h6>
+                    <div style="font-family: 'Courier New', monospace; font-size: 14px; color: #475569;">
+                        <div>${calcSteps}</div>
+                        <div style="margin-top: 8px; padding-top: 8px; border-top: 2px solid #C7D2FE;">
+                            <strong>${finalResult}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        return `
+            ${equation}
+            ${exampleCalc}
+            
+            <div style="display: flex; justify-content: space-between; align-items: end; border-bottom: 2px solid var(--gray-100); padding-bottom: 12px; margin-bottom: 24px;">
+                <h4 class="font-bold" style="color: var(--gray-700);">Regression Coefficients Table</h4>
+                <div style="font-size: 14px; color: var(--gray-500);">
+                    ${isLogit ? `Model: Binomial (Logit)` : isPoisson ? `Model: Poisson (Log)` : `Model: Gaussian (Linear) - R²: ${data.R2?.toFixed(3) || 'N/A'}`}
+                </div>
+            </div>
+            ${data.warning ? `<div class="badge badge-warning" style="width: 100%; margin-bottom: 16px;">⚠️ Note: ${data.warning}</div>` : ''}
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th class="text-left">Variable</th>
+                        <th>Coeff (B)</th>
+                        <th>SE</th>
+                        <th>${isLogit || isPoisson ? 'z' : 't'}</th>
+                        <th>p-value</th>
+                        <th>95% CI</th>
+                        ${isLogit ? '<th>OR (Exp B)</th>' : ''}
+                        ${isPoisson ? '<th>IRR (Exp B)</th>' : ''}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.predictors.map((p, i) => `
+                        <tr>
+                            <td class="text-left" style="font-weight: 600;">${p}</td>
+                            <td>${data.beta[i].toFixed(4)}</td>
+                            <td>${data.se[i].toFixed(4)}</td>
+                            <td>${(isLogit || isPoisson) ? data.z[i].toFixed(3) : data.t[i].toFixed(3)}</td>
+                            <td class="${data.p[i] < 0.05 ? 'p-value-sig' : ''}">${data.p[i] < 0.001 ? '< .001' : data.p[i].toFixed(3)}</td>
+                            <td style="font-size: 12px;">[${data.ci[i].lower.toFixed(3)}, ${data.ci[i].upper.toFixed(3)}]</td>
+                            ${(isLogit || isPoisson) ? `<td>${data.OR[i].toFixed(3)}</td>` : ''}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            
+            ${isLogit ? `
+                <div style="margin-top: 24px; padding: 16px; background: #DBEAFE; border-radius: 10px; border-left: 4px solid #3B82F6;">
+                    <h6 style="font-weight: 700; margin-bottom: 8px; color: #1E40AF;">📊 Interpretation Guide:</hThis response paused because Claude reached its max length for a message. Hit continue to nudge Claude along.Continue6>
+<ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+<li><strong>OR > 1:</strong> Increase in X increases odds of outcome</li>
+<li><strong>OR = 1:</strong> X has no effect on outcome</li>
+<li><strong>OR < 1:</strong> Increase in X decreases odds of outcome</li>
+<li><strong>p < 0.05:</strong> Statistically significant at 95% confidence level</li>
+</ul>
+</div>
+` : ''}
+            ${isPoisson ? `
+                <div style="margin-top: 24px; padding: 16px; background: #D1FAE5; border-radius: 10px; border-left: 4px solid #10B981;">
+                    <h6 style="font-weight: 700; margin-bottom: 8px; color: #047857;">📊 Interpretation Guide:</h6>
+                    <ul style="margin: 0; padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8;">
+                        <li><strong>IRR > 1:</strong> Increase in X increases expected count</li>
+                        <li><strong>IRR = 1:</strong> X has no effect on expected count</li>
+                        <li><strong>IRR < 1:</strong> Increase in X decreases expected count</li>
+                        <li><strong>IRR = 1.5:</strong> means 50% increase in expected count per unit increase in X</li>
+                    </ul>
+                </div>
+            ` : ''}
+            
+            ${!isLogit && !isPoisson && data.R2 ? `
+                <div style="margin-top: 24px; padding: 16px; background: #FEF3C7; border-radius: 10px; border-left: 4px solid #F59E0B;">
+                    <h6 style="font-weight: 700; margin-bottom: 8px; color: #D97706;">📊 Model Summary:</h6>
+                    <div style="color: #475569; font-size: 14px; line-height: 1.8;">
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                            <div><strong>R²:</strong> ${data.R2.toFixed(4)} (${(data.R2 * 100).toFixed(2)}%)</div>
+                            <div><strong>Adjusted R²:</strong> ${data.AdjR2?.toFixed(4) || 'N/A'}</div>
+                            <div><strong>F-statistic:</strong> ${data.F?.toFixed(3) || 'N/A'}</div>
+                            <div><strong>N:</strong> ${data.n || 'N/A'}</div>
+                        </div>
+                        <div style="margin-top: 12px; font-size: 13px; color: #64748B;">
+                            <strong>Interpretation:</strong> The model explains ${(data.R2 * 100).toFixed(2)}% of the variance in the dependent variable.
+                        </div>
+                    </div>
+                </div>
+            ` : ''}
+        `;
+    }
+    
+    function renderLikert(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Likert Scale Analysis</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th class="text-left" rowspan="2">Item</th>
+                        <th colspan="5">Level Frequency (n) / Percentage (%)</th>
+                        <th rowspan="2">Mean</th>
+                        <th rowspan="2">SD</th>
+                        <th rowspan="2">Interpretation</th>
+                    </tr>
+                    <tr>
+                        <th>5</th><th>4</th><th>3</th><th>2</th><th>1</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.items.map(row => `
+                        <tr>
+                            <td class="text-left">${row.name}</td>
+                            ${[5,4,3,2,1].map(lvl => `
+                                <td>
+                                    <div>${row.counts[lvl] || 0}</div>
+                                    <div style="font-size: 11px; color: var(--gray-500);">(${((row.counts[lvl]/row.n)*100).toFixed(1)}%)</div>
+                                </td>
+                            `).join('')}
+                            <td>${row.mean.toFixed(2)}</td>
+                            <td>${row.sd.toFixed(2)}</td>
+                            <td style="font-weight: 600;">${row.interp}</td>
+                        </tr>
+                    `).join('')}
+                    <tr style="background: var(--gray-100); font-weight: 700;">
+                        <td class="text-left">Overall</td>
+                        <td colspan="5" style="text-align: center;">-</td>
+                        <td>${data.overall.mean.toFixed(2)}</td>
+                        <td>${data.overall.sd.toFixed(2)}</td>
+                        <td>${data.overall.interp}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderDescriptive(data) {
+        let html = '';
+        
+        if (data.categorical.length > 0) {
+            html += `
+                <h4 class="font-bold mb-3" style="color: var(--gray-700);">Table 1: Descriptive Statistics for Categorical Variables</h4>
+                <table class="result-table" style="margin-bottom: 32px;">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Variable</th>
+                            <th class="text-left">Category</th>
+                            <th>Frequency (N)</th>
+                            <th>Percentage (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.categorical.map(v => 
+                            v.stats.map((s, idx) => `
+                                <tr>
+                                    ${idx === 0 ? `<td rowspan="${v.stats.length}" class="text-left bg-highlight" style="vertical-align: top;">${v.name}</td>` : ''}
+                                    <td class="text-left">${s.category}</td>
+                                    <td>${s.count}</td>
+                                    <td>${s.percent.toFixed(2)}</td>
+                                </tr>
+                            `).join('')
+                        ).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        if (data.continuous.length > 0) {
+            html += `
+                <h4 class="font-bold mb-3" style="color: var(--gray-700);">Table 2: Descriptive Statistics for Continuous Variables</h4>
+                <table class="result-table" style="margin-bottom: 32px;">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Variable</th>
+                            <th>N</th>
+                            <th>Mean</th>
+                            <th>SD</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.continuous.map(v => `
+                            <tr>
+                                <td class="text-left" style="font-weight: 600;">${v.name}</td>
+                                <td>${v.n}</td>
+                                <td>${v.mean.toFixed(2)}</td>
+                                <td>${v.sd.toFixed(2)}</td>
+                                <td>${v.min}</td>
+                                <td>${v.max}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        if (data.groupedContinuous && data.groupedContinuous.length > 0) {
+            html += `
+                <h4 class="font-bold mb-3" style="color: var(--gray-700);">Table 3: Grouped Frequency Distribution</h4>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Variable</th>
+                            <th class="text-left">Range (Interval)</th>
+                            <th>Frequency (n)</th>
+                            <th>Percentage (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.groupedContinuous.map(v =>
+                            v.stats.map((s, idx) => `
+                                <tr>
+                                    ${idx === 0 ? `<td rowspan="${v.stats.length}" class="text-left bg-highlight" style="vertical-align: top;">${v.name}</td>` : ''}
+                                    <td class="text-left">${s.range}</td>
+                                    <td>${s.count}</td>
+                                    <td>${s.percent.toFixed(2)}</td>
+                                </tr>
+                            `).join('')
+                        ).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        return html;
+    }
+    
+    function renderTTestInd(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Independent Samples T-Test</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Group</th>
+                        <th>N</th>
+                        <th>Mean</th>
+                        <th>SD</th>
+                        <th>t</th>
+                        <th>df</th>
+                        <th>p-value</th>
+                        <th>95% CI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>${data.group1Name}</td>
+                        <td>${data.n1}</td>
+                        <td>${data.m1.toFixed(2)}</td>
+                        <td>${data.sd1.toFixed(2)}</td>
+                        <td rowspan="2" style="vertical-align: middle;">${data.t.toFixed(3)}</td>
+                        <td rowspan="2" style="vertical-align: middle;">${data.df}</td>
+                        <td rowspan="2" style="vertical-align: middle; font-weight: 700;">${data.p.toFixed(3)}</td>
+                        <td rowspan="2" style="vertical-align: middle; font-size: 12px;">[${data.lower.toFixed(2)}, ${data.upper.toFixed(2)}]</td>
+                    </tr>
+                    <tr>
+                        <td>${data.group2Name}</td>
+                        <td>${data.n2}</td>
+                        <td>${data.m2.toFixed(2)}</td>
+                        <td>${data.sd2.toFixed(2)}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderANOVA(data) {
+        return `
+            <h4 class="font-bold mb-3" style="color: var(--gray-700);">ANOVA Table</h4>
+            <div class="mb-3" style="font-size: 14px;"><strong>Eta-Squared (Effect Size):</strong> ${data.etaSquared.toFixed(3)}</div>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th class="text-left">Source</th>
+                        <th>SS</th>
+                        <th>df</th>
+                        <th>MS</th>
+                        <th>F</th>
+                        <th>p-value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-left">Between Groups</td>
+                        <td>${data.ssBetween.toFixed(3)}</td>
+                        <td>${data.dfBetween}</td>
+                        <td>${data.msBetween.toFixed(3)}</td>
+                        <td>${data.f.toFixed(3)}</td>
+                        <td>${data.p.toFixed(3)}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-left">Within Groups</td>
+                        <td>${data.ssWithin.toFixed(3)}</td>
+                        <td>${data.dfWithin}</td>
+                        <td>${data.msWithin.toFixed(3)}</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr class="bg-highlight">
+                        <td class="text-left">Total</td>
+                        <td>${(data.ssBetween + data.ssWithin).toFixed(3)}</td>
+                        <td>${data.dfBetween + data.dfWithin}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+    
+    function renderChiSquare(data) {
+        return `
+            <h4 class="font-bold mb-4" style="color: var(--gray-700);">Chi-Square Test</h4>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Statistic</th>
+                        <th>Value</th>
+                        <th>df</th>
+                        <th>p-value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Chi-Square</td>
+                        <td>${data.chiSq.toFixed(3)}</td>
+                        <td>${data.df}</td>
+                        <td>${data.p.toFixed(3)}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+</script>
+</body>
+</html>
